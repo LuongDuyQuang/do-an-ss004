@@ -38,6 +38,17 @@ KeyAction pollInput() {
     }
 }
 
+int loadHighScore(const string& filename)
+{
+    ifstream inFile(filename);
+    int highScore = 0;
+    if(inFile.is_open()){
+        inFile >> highScore;
+        inFile.close();
+    }
+    return highScore;
+}
+
 bool saveHighScore(int newScore, const string& filename) {
     int currentHigh = loadHighScore(filename);
     if (newScore > currentHigh) {
