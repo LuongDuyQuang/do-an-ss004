@@ -38,5 +38,13 @@ void renderFrame(
     int activeCol,
     const int nextShape[SIZE][SIZE]
 );
+// Mau sac cho cac khoi
+void setBlockColor(int color);
+
+// Mau sac cho vien ban co
+void setBorderColor();
+
+// Reset mau ve mac dinh
+void resetColor();
 
 #endif

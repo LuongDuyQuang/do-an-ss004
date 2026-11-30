@@ -6,6 +6,7 @@
 using namespace std;
 
 
+
 // =====================================
 // 1. KHOI TAO BAN CO
 // =====================================
@@ -187,4 +188,24 @@ void renderFrame(
     renderNextPiece(nextShape);
 
     cout.flush();
+}
+void setBlockColor(int color) {
+    switch (color) {
+        case 1: cout << "\033[36m"; break; // Cyan
+        case 2: cout << "\033[33m"; break; // Yellow
+        case 3: cout << "\033[35m"; break; // Purple
+        case 4: cout << "\033[32m"; break; // Green
+        case 5: cout << "\033[31m"; break; // Red
+        case 6: cout << "\033[34m"; break; // Blue
+        case 7: cout << "\033[38;5;208m"; break; // Orange
+        default: cout << "\033[0m"; break;
+    }
+}
+
+void setBorderColor() {
+    cout << "\033[37m";
+}
+
+void resetColor() {
+    cout << "\033[0m";
 }
