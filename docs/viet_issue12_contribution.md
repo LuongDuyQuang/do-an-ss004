@@ -1,6 +1,6 @@
 # Đóng góp cá nhân — Issue #12
 
-Trạng thái: triển khai trên nhánh `feature/ghost-sound-toggle`; chỉ trở thành chức năng của `develop` sau khi pull request được merge.
+Trạng thái: triển khai trên nhánh `feature/ghost-sound-toggle`; chỉ trở thành chức năng của `develop` sau khi pull request được merge. Hồ sơ đầy đủ nằm ở [viet_handover.md](viet_handover.md).
 
 ## Thiết kế kỹ thuật
 
