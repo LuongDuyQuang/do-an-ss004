@@ -33,3 +33,5 @@ jobs:
           ./test_sound_settings.exe
           $CXX -I. game_logic.cpp ghost_piece.cpp tetromino.cpp tests/test_issue12_integration.cpp -o test_issue12_integration.exe
           ./test_issue12_integration.exe
+          $CXX -I. game_logic.cpp ghost_piece.cpp tests/test_game_logic_oop.cpp -o test_game_logic_oop.exe
+          ./test_game_logic_oop.exe

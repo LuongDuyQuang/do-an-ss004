@@ -1,6 +1,12 @@
 #include "game_logic.h"
 
-bool isCollision(const int board[ROWS][COLS],
+GameLogic::GameLogic(int board[ROWS][COLS]) : board_(board) {}
+
+bool GameLogic::isCollision(const int shape[SIZE][SIZE], int row, int col) const {
+    return isCollision(board_, shape, row, col);
+}
+
+bool GameLogic::isCollision(const int board[ROWS][COLS],
                  const int shape[SIZE][SIZE], int row, int col) {
     for (int shapeRow = 0; shapeRow < SIZE; ++shapeRow) {
         for (int shapeCol = 0; shapeCol < SIZE; ++shapeCol) {
@@ -27,56 +33,52 @@ bool isCollision(const int board[ROWS][COLS],
 }
 
 
-void lockPiece(int board[ROWS][COLS],
-               const int shape[SIZE][SIZE], int row, int col, int value) {
-    if (isCollision(board, shape, row, col)) {
+void GameLogic::lockPiece(const int shape[SIZE][SIZE], int row, int col, int value) {
+    if (isCollision(shape, row, col)) {
         return;
     }
 
     for (int shapeRow = 0; shapeRow < SIZE; ++shapeRow) {
         for (int shapeCol = 0; shapeCol < SIZE; ++shapeCol) {
             if (shape[shapeRow][shapeCol] != 0) {
-                board[row + shapeRow][col + shapeCol] =
-                    shape[shapeRow][shapeCol];
+                board_[row + shapeRow][col + shapeCol] = value;
             }
         }
     }
 }
 
 
-int clearFullLines(int board[ROWS][COLS]) {
-    int clearedLines = 0;
+bool GameLogic::isFullRow(int row) const {
+    for (int col = 0; col < COLS; ++col) {
+        if (board_[row][col] == 0) return false;
+    }
+    return true;
+}
 
-    for (int row = ROWS - 1; row >= 0; --row) {
-        bool isFull = true;
-
+void GameLogic::removeRow(int row) {
+    for (int aboveRow = row; aboveRow > 0; --aboveRow) {
         for (int col = 0; col < COLS; ++col) {
-            if (board[row][col] == 0) {
-                isFull = false;
-                break;
-            }
+            board_[aboveRow][col] = board_[aboveRow - 1][col];
         }
+    }
+    for (int col = 0; col < COLS; ++col) {
+        board_[0][col] = 0;
+    }
+}
 
-        if (isFull) {
-            for (int aboveRow = row; aboveRow > 0; --aboveRow) {
-                for (int col = 0; col < COLS; ++col) {
-                    board[aboveRow][col] = board[aboveRow - 1][col];
-                }
-            }
-
-            for (int col = 0; col < COLS; ++col) {
-                board[0][col] = 0;
-            }
-
+int GameLogic::clearFullLines() {
+    int clearedLines = 0;
+    for (int row = ROWS - 1; row >= 0; --row) {
+        if (isFullRow(row)) {
+            removeRow(row);
             ++clearedLines;
             ++row; // Kiem tra lai hang vua duoc don xuong.
         }
     }
-
     return clearedLines;
 }
 
-int calculatePoints(int clearedLines, int level) {
+int GameLogic::calculatePoints(int clearedLines, int level) {
     if (level < 0) {
         return 0;
     }
@@ -101,4 +103,25 @@ int calculatePoints(int clearedLines, int level) {
     }
 
     return basePoints * (level + 1);
+}
+
+// Adapter cho cac module cu, khong lap lai thuat toan.
+bool isCollision(const int board[ROWS][COLS],
+                 const int shape[SIZE][SIZE], int row, int col) {
+    return GameLogic::isCollision(board, shape, row, col);
+}
+
+void lockPiece(int board[ROWS][COLS],
+               const int shape[SIZE][SIZE], int row, int col, int value) {
+    GameLogic logic(board);
+    logic.lockPiece(shape, row, col, value);
+}
+
+int clearFullLines(int board[ROWS][COLS]) {
+    GameLogic logic(board);
+    return logic.clearFullLines();
+}
+
+int calculatePoints(int clearedLines, int level) {
+    return GameLogic::calculatePoints(clearedLines, level);
 }
