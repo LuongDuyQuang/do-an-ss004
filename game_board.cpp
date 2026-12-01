@@ -60,7 +60,7 @@ void setBlockColor(int color) {
 
 // Mau duong vien ban co
 void setBorderColor() {
-    cout << "\033[37m";
+    cout << "\033[96m"; // Cyan sáng
 }
 
 // Reset mau ve mac dinh
@@ -82,22 +82,16 @@ void renderBoard(
     int ghostRow,
     int ghostCol
 ) {
-
     setCursorPosition(0, 0);
 
-    // Ve vien tren
+    // Vien tren
     setBorderColor();
     cout << "+";
-
-    for (int j = 0; j < COLS; j++) {
-        cout << "--";
-    }
-
+    for (int j = 0; j < COLS; j++) cout << "==";
     cout << "+\n";
     resetColor();
 
-
-    // Ve noi dung ban co
+    // Noi dung bang
     for (int i = 0; i < ROWS; i++) {
 
         setBorderColor();
@@ -106,58 +100,38 @@ void renderBoard(
 
         for (int j = 0; j < COLS; j++) {
 
-            bool isActive = false;
-            bool isGhost = false;
-
-            // Kiem tra khoi dang roi
             int shapeRow = i - activeRow;
             int shapeCol = j - activeCol;
 
-            if (shapeRow >= 0 && shapeRow < SIZE &&
-                shapeCol >= 0 && shapeCol < SIZE) {
-
-                if (activeShape[shapeRow][shapeCol] != 0) {
-                    isActive = true;
-                }
-            }
-
-            // Kiem tra vi tri Ghost Piece
             int ghostShapeRow = i - ghostRow;
             int ghostShapeCol = j - ghostCol;
 
-            if (ghostShapeRow >= 0 && ghostShapeRow < SIZE &&
+            bool isActive =
+                shapeRow >= 0 && shapeRow < SIZE &&
+                shapeCol >= 0 && shapeCol < SIZE &&
+                activeShape[shapeRow][shapeCol] != 0;
+
+            bool isGhost =
+                ghostShapeRow >= 0 && ghostShapeRow < SIZE &&
                 ghostShapeCol >= 0 && ghostShapeCol < SIZE &&
-                ghostShape[ghostShapeRow][ghostShapeCol] != 0) {
+                ghostShape[ghostShapeRow][ghostShapeCol] != 0;
 
-                isGhost = true;
-            }
-
-
-            // Uu tien khoi dang roi
             if (isActive) {
-
                 setBlockColor(activeShape[shapeRow][shapeCol]);
                 cout << "[]";
                 resetColor();
             }
-
-            // Hien thi khoi da co tren ban co
             else if (board[i][j] != 0) {
-
                 setBlockColor(board[i][j]);
                 cout << "[]";
                 resetColor();
             }
-
-            // Hien thi bong khoi
             else if (isGhost) {
-
-                cout << "\033[90m..\033[0m";
+                cout << "\033[90;47m..\033[0m";
             }
-
-            // O trong
             else {
-                cout << "  ";
+                // Nen trang cho o trong
+                cout << "\033[47m  \033[0m";
             }
         }
 
@@ -166,15 +140,10 @@ void renderBoard(
         resetColor();
     }
 
-
-    // Ve vien duoi
+    // Vien duoi
     setBorderColor();
     cout << "+";
-
-    for (int j = 0; j < COLS; j++) {
-        cout << "--";
-    }
-
+    for (int j = 0; j < COLS; j++) cout << "==";
     cout << "+\n";
     resetColor();
 }
