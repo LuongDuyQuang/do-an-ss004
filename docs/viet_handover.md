@@ -39,7 +39,7 @@ Branch bàn giao: `feature/ghost-sound-toggle`.
 
 ## Kết quả kiểm thử
 
-Các lệnh local luôn dùng `-std=c++17 -Wall -Wextra -pedantic`. Build game và bảy test đã pass. GitHub Actions cho commit `69a5fe5` có run [46572318944](https://github.com/LuongDuyQuang/do-an-ss004/actions/runs/46572318944) thành công.
+Các lệnh local luôn dùng `-std=c++17 -Wall -Wextra -pedantic`. Build game và bảy test đã pass. GitHub Actions đã phát hiện một lỗi link workflow khi test SoundSettings bắt đầu gọi `keyToAction()`; commit `ec1320e` bổ sung `game_input.cpp` vào lệnh link. Run cuối [46573941260](https://github.com/LuongDuyQuang/do-an-ss004/actions/runs/46573941260) thành công.
 
 AddressSanitizer và UndefinedBehaviorSanitizer chưa chạy được vì MinGW local thiếu runtime `-lasan` và `-lubsan`; trạng thái là **NOT RUN**, không phải PASS.
 
@@ -53,6 +53,6 @@ Công việc áp dụng chia nhỏ commit, kiểm thử assert, compiler warning
 
 ## Việc cần trưởng nhóm xác nhận
 
-1. Tạo PR từ branch Ghost/Sound vào `develop` hoặc cấp quyền GitHub CLI cho tài khoản VietGamer-UIT.
+1. Tạo PR từ branch Ghost/Sound vào `develop` hoặc cấp quyền GitHub CLI cho tài khoản VietGamer-UIT. Nội dung có sẵn ở [pull_request_issue12.md](pull_request_issue12.md).
 2. Review và sửa PR #22 bằng cách giữ phép gán `value`.
 3. Xác nhận các conflict diễn tập có được tính vào tiêu chí môn học hay không; hồ sơ này không tự nhận merge sạch là conflict.
