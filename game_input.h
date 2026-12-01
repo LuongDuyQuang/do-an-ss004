@@ -25,6 +25,7 @@ enum class SoundEffect {
 };
 
 KeyAction pollInput();
+KeyAction keyToAction(int key);
 int loadHighScore(const std::string& filename = "highscore.txt");
 bool saveHighScore(int newScore, const std::string& filename = "highscore.txt");
 void playSound(SoundEffect effect, const SoundSettings& settings);

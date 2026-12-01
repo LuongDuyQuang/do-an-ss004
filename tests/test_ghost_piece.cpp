@@ -27,7 +27,7 @@ int main() {
         }
     }
 
-    Tetromino verticalI = createTetromino(PIECE_I, -1, 0);
+    Tetromino verticalI = createTetromino(PIECE_I, -2, 0);
     rotateClockwise(verticalI);
     int leftLanding = ghost.getLandingRow(emptyBoard, verticalI.shape, verticalI.y, verticalI.x);
     assert(!isCollision(emptyBoard, verticalI.shape, leftLanding, verticalI.x));
@@ -42,6 +42,16 @@ int main() {
     int obstacleLanding = ghost.getLandingRow(obstacleBoard, square.shape, square.y, square.x);
     assert(obstacleLanding == 12);
     assert(obstacleBoard[15][4] == 7);
+
+    int nearFullBoard[ROWS][COLS] = {};
+    for (int row = ROWS - 4; row < ROWS; ++row) {
+        for (int col = 1; col < COLS; ++col) {
+            nearFullBoard[row][col] = 2;
+        }
+    }
+    int nearFullLanding = ghost.getLandingRow(nearFullBoard, verticalI.shape, 0, verticalI.x);
+    assert(nearFullLanding == ROWS - 4);
+    assert(nearFullBoard[ROWS - 1][1] == 2);
 
     return 0;
 }

@@ -8,6 +8,19 @@
 
 using namespace std;
 
+KeyAction keyToAction(int key) {
+    switch (key) {
+        case 'a': case 'A': return KeyAction::MOVE_LEFT;
+        case 'd': case 'D': return KeyAction::MOVE_RIGHT;
+        case 'w': case 'W': return KeyAction::ROTATE;
+        case 's': case 'S': return KeyAction::SOFT_DROP;
+        case ' ':           return KeyAction::HARD_DROP;
+        case 'p': case 'P': case 27: return KeyAction::PAUSE;
+        case 'm': case 'M': return KeyAction::TOGGLE_SOUND;
+        case 'q': case 'Q': return KeyAction::QUIT;
+        default: return KeyAction::NONE;
+    }
+}
 
 KeyAction pollInput() {
     if (!_kbhit()) return KeyAction::NONE;
@@ -25,18 +38,7 @@ KeyAction pollInput() {
         }
     }
 
-    // 2. Bắt các phím WASD, Spacebar (Hard Drop) và phím hệ thống
-    switch (ch) {
-        case 'a': case 'A': return KeyAction::MOVE_LEFT;
-        case 'd': case 'D': return KeyAction::MOVE_RIGHT;
-        case 'w': case 'W': return KeyAction::ROTATE;
-        case 's': case 'S': return KeyAction::SOFT_DROP;
-        case ' ':           return KeyAction::HARD_DROP;
-        case 'p': case 'P': case 27: return KeyAction::PAUSE;
-        case 'm': case 'M': return KeyAction::TOGGLE_SOUND;
-        case 'q': case 'Q': return KeyAction::QUIT;
-        default: return KeyAction::NONE;
-    }
+    return keyToAction(ch);
 }
 
 int loadHighScore(const string& filename)
