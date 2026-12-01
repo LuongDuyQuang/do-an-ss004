@@ -33,6 +33,7 @@ KeyAction pollInput() {
         case 's': case 'S': return KeyAction::SOFT_DROP;
         case ' ':           return KeyAction::HARD_DROP;
         case 'p': case 'P': case 27: return KeyAction::PAUSE;
+        case 'm': case 'M': return KeyAction::TOGGLE_SOUND;
         case 'q': case 'Q': return KeyAction::QUIT;
         default: return KeyAction::NONE;
     }
@@ -62,7 +63,11 @@ bool saveHighScore(int newScore, const string& filename) {
     return false;
 }
 
-void playSound(SoundEffect effect) {
+void playSound(SoundEffect effect, const SoundSettings& settings) {
+    if (!settings.isEnabled()) {
+        return;
+    }
+
     switch (effect) {
         case SoundEffect::MOVE:
         case SoundEffect::ROTATE:
@@ -81,7 +86,7 @@ void playSound(SoundEffect effect) {
     }
 }
 
-bool showStartMenu(int highScore) {
+bool showStartMenu(int highScore, SoundSettings& settings) {
     while (true) {
         system("cls");
         cout << "=========================================\n";
@@ -91,13 +96,14 @@ bool showStartMenu(int highScore) {
         cout << "-----------------------------------------\n";
         cout << "  [1] Bat dau choi\n";
         cout << "  [2] Huong dan phim bam\n";
+        cout << "  [M] Am thanh: " << (settings.isEnabled() ? "ON" : "OFF") << "\n";
         cout << "  [0] Thoat game\n";
         cout << "=========================================\n";
         cout << "  Lua chon cua ban: ";
 
         int choice = _getch();
         if (choice == '1') {
-            playSound(SoundEffect::CLEAR_LINE);
+            playSound(SoundEffect::CLEAR_LINE, settings);
             return true;
         } else if (choice == '2') {
             system("cls");
@@ -108,26 +114,34 @@ bool showStartMenu(int highScore) {
             cout << " - S / Mui ten Xuong : Tha roi nhanh (Soft Drop)\n";
             cout << " - Phim Spacebar     : Tha roi tuc thi (Hard Drop)\n";
             cout << " - Phim P / ESC      : Tam dung (Pause)\n\n";
+            cout << " - Phim M            : Bat/tat am thanh\n\n";
             cout << "Nhan phim bat ky de quay lai Menu...";
             _getch();
+        } else if (choice == 'm' || choice == 'M') {
+            settings.toggle();
         } else if (choice == '0') {
             return false;
         }
     }
 }
 
-bool showPauseMenu() {
-    system("cls");
-    cout << "=========================================\n";
-    cout << "          GAME DANG TAM DUNG             \n";
-    cout << "=========================================\n";
-    cout << "  [P] / [Enter] : Tiep tuc choi\n";
-    cout << "  [Q]           : Thoat game\n";
-    cout << "=========================================\n";
-
+bool showPauseMenu(SoundSettings& settings) {
     while (true) {
+        system("cls");
+        cout << "=========================================\n";
+        cout << "          GAME DANG TAM DUNG             \n";
+        cout << "=========================================\n";
+        cout << "  [P] / [Enter] : Tiep tuc choi\n";
+        cout << "  [M]           : Am thanh " << (settings.isEnabled() ? "ON" : "OFF") << "\n";
+        cout << "  [Q]           : Thoat game\n";
+        cout << "=========================================\n";
+
         int ch = _getch();
         if (ch == 'p' || ch == 'P' || ch == 13 || ch == 27) return true;
+        if (ch == 'm' || ch == 'M') {
+            settings.toggle();
+            continue;
+        }
         if (ch == 'q' || ch == 'Q') return false;
     }
 }

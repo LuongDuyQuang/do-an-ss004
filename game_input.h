@@ -2,6 +2,8 @@
 #define GAME_INPUT_H
 #include <string>
 
+#include "sound_settings.h"
+
 enum class KeyAction {
     NONE,
     MOVE_LEFT,
@@ -10,6 +12,7 @@ enum class KeyAction {
     SOFT_DROP,
     HARD_DROP,
     PAUSE,
+    TOGGLE_SOUND,
     QUIT
 };
 
@@ -24,8 +27,8 @@ enum class SoundEffect {
 KeyAction pollInput();
 int loadHighScore(const std::string& filename = "highscore.txt");
 bool saveHighScore(int newScore, const std::string& filename = "highscore.txt");
-void playSound(SoundEffect effect);
-bool showStartMenu(int highScore);
-bool showPauseMenu();
+void playSound(SoundEffect effect, const SoundSettings& settings);
+bool showStartMenu(int highScore, SoundSettings& settings);
+bool showPauseMenu(SoundSettings& settings);
 
 #endif
