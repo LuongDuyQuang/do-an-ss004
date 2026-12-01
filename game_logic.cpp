@@ -26,6 +26,7 @@ bool isCollision(const int board[ROWS][COLS],
     return false;
 }
 
+
 void lockPiece(int board[ROWS][COLS],
                const int shape[SIZE][SIZE], int row, int col, int value) {
     if (isCollision(board, shape, row, col)) {
@@ -35,11 +36,13 @@ void lockPiece(int board[ROWS][COLS],
     for (int shapeRow = 0; shapeRow < SIZE; ++shapeRow) {
         for (int shapeCol = 0; shapeCol < SIZE; ++shapeCol) {
             if (shape[shapeRow][shapeCol] != 0) {
-                board[row + shapeRow][col + shapeCol] = value;
+                board[row + shapeRow][col + shapeCol] =
+                    shape[shapeRow][shapeCol];
             }
         }
     }
 }
+
 
 int clearFullLines(int board[ROWS][COLS]) {
     int clearedLines = 0;
