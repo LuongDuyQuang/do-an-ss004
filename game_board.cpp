@@ -45,7 +45,10 @@ void renderBoard(
     const int board[ROWS][COLS],
     const int activeShape[SIZE][SIZE],
     int activeRow,
-    int activeCol
+    int activeCol,
+    const int ghostShape[SIZE][SIZE],
+    int ghostRow,
+    int ghostCol
 ) {
 
     setCursorPosition(0, 0);
@@ -68,6 +71,7 @@ void renderBoard(
         for (int j = 0; j < COLS; j++) {
 
             bool isActive = false;
+            bool isGhost = false;
 
             // Kiem tra o hien tai co thuoc khoi dang roi khong
             int shapeRow = i - activeRow;
@@ -81,9 +85,27 @@ void renderBoard(
                 }
             }
 
-            // Hien thi khoi dang roi hoac khoi da co dinh
-            if (isActive || board[i][j] != 0) {
+            int ghostShapeRow = i - ghostRow;
+            int ghostShapeCol = j - ghostCol;
+            if (ghostShapeRow >= 0 && ghostShapeRow < SIZE &&
+                ghostShapeCol >= 0 && ghostShapeCol < SIZE &&
+                ghostShape[ghostShapeRow][ghostShapeCol] != 0) {
+                isGhost = true;
+            }
+
+            // Khoi that va board luon duoc uu tien hon bong.
+            if (isActive) {
+                setBlockColor(activeShape[shapeRow][shapeCol]);
                 cout << "[]";
+                resetColor();
+            }
+            else if (board[i][j] != 0) {
+                setBlockColor(board[i][j]);
+                cout << "[]";
+                resetColor();
+            }
+            else if (isGhost) {
+                cout << "\033[90m..\033[0m";
             }
             else {
                 cout << "  ";
@@ -124,6 +146,11 @@ void renderHUD(int score, int level) {
 
     cout << "LEVEL: "
          << setw(10) << left << level;
+}
+
+void renderSoundStatus(bool soundEnabled) {
+    setCursorPosition(25, 8);
+    cout << "SOUND: " << (soundEnabled ? "ON " : "OFF") << "      ";
 }
 
 
@@ -170,6 +197,10 @@ void renderFrame(
     const int activeShape[SIZE][SIZE],
     int activeRow,
     int activeCol,
+    const int ghostShape[SIZE][SIZE],
+    int ghostRow,
+    int ghostCol,
+    bool soundEnabled,
     const int nextShape[SIZE][SIZE]
 ) {
 
@@ -178,11 +209,15 @@ void renderFrame(
         board,
         activeShape,
         activeRow,
-        activeCol
+        activeCol,
+        ghostShape,
+        ghostRow,
+        ghostCol
     );
 
     // Hien thi diem va cap do
     renderHUD(score, level);
+    renderSoundStatus(soundEnabled);
 
     // Hien thi khoi tiep theo
     renderNextPiece(nextShape);

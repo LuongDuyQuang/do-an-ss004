@@ -4,6 +4,7 @@
 #include <thread>
 
 #include "game_state.h"
+#include "ghost_piece.h"
 #include "game_logic.h"
 #include "tetromino.h"
 #include "game_board.h"
@@ -18,6 +19,8 @@ struct GameSession {
     GameState state;
     int linesClearedTotal;
     int highScore;
+    GhostPiece ghostPiece;
+    SoundSettings soundSettings;
 };
 
 
@@ -52,7 +55,7 @@ void lockAndSpawn(GameSession &session) {
 
         double nextInterval = 500.0 - (session.state.level - 1) * 40.0;
         session.state.dropIntervalMs = (nextInterval > 100.0) ? nextInterval : 100.0;
-        playSound(SoundEffect::CLEAR_LINE);
+        playSound(SoundEffect::CLEAR_LINE, session.soundSettings);
     }
 
     spawnNextPiece(session);
@@ -60,7 +63,7 @@ void lockAndSpawn(GameSession &session) {
                     session.currentPiece.y, session.currentPiece.x)) {
         saveHighScore(session.state.score);
         session.highScore = loadHighScore();
-        playSound(SoundEffect::GAME_OVER);
+        playSound(SoundEffect::GAME_OVER, session.soundSettings);
         triggerGameOver(session.state);
     }
     session.state.needRedraw = true;
@@ -78,8 +81,10 @@ void drawGameOverScreen(const GameSession &session) {
     cout << "  Diem so : " << session.state.score << "\n";
     cout << "  Ky luc  : " << session.highScore << "\n";
     cout << "  Cap do  : " << session.state.level << "\n";
+    cout << "  Am thanh: " << (session.soundSettings.isEnabled() ? "ON" : "OFF") << "\n";
     cout << "---------------------------------\n";
     cout << "  Nhan [Space] de choi lai       \n";
+    cout << "  Nhan [M]     de bat/tat tieng \n";
     cout << "  Nhan [Q]     de thoat          \n";
     cout << "=================================\n";
 }
@@ -101,6 +106,9 @@ void processInput(GameSession &session) {
             startNewSession(session, STATE_PLAYING);
         } else if (action == KeyAction::QUIT) {
             session.state.isRunning = false;
+        } else if (action == KeyAction::TOGGLE_SOUND) {
+            session.soundSettings.toggle();
+            session.state.needRedraw = true;
         }
         return;
     }
@@ -110,7 +118,7 @@ void processInput(GameSession &session) {
             if (!isCollision(session.board, session.currentPiece.shape,
                              session.currentPiece.y, session.currentPiece.x - 1)) {
                 session.currentPiece.x--;
-                playSound(SoundEffect::MOVE);
+                playSound(SoundEffect::MOVE, session.soundSettings);
                 session.state.needRedraw = true;
             }
             break;
@@ -118,13 +126,13 @@ void processInput(GameSession &session) {
             if (!isCollision(session.board, session.currentPiece.shape,
                              session.currentPiece.y, session.currentPiece.x + 1)) {
                 session.currentPiece.x++;
-                playSound(SoundEffect::MOVE);
+                playSound(SoundEffect::MOVE, session.soundSettings);
                 session.state.needRedraw = true;
             }
             break;
         case KeyAction::ROTATE:
             if (rotateWithWallKick(session.currentPiece, session.board)) {
-                playSound(SoundEffect::ROTATE);
+                playSound(SoundEffect::ROTATE, session.soundSettings);
                 session.state.needRedraw = true;
             }
             break;
@@ -137,21 +145,24 @@ void processInput(GameSession &session) {
             }
             break;
         case KeyAction::HARD_DROP:
-            while (!isCollision(session.board, session.currentPiece.shape,
-                                session.currentPiece.y + 1, session.currentPiece.x)) {
-                session.currentPiece.y++;
-            }
-            playSound(SoundEffect::DROP);
+            session.currentPiece.y = session.ghostPiece.getLandingRow(
+                session.board, session.currentPiece.shape,
+                session.currentPiece.y, session.currentPiece.x);
+            playSound(SoundEffect::DROP, session.soundSettings);
             lockAndSpawn(session);
             resetDropTimer(session.state);
             break;
         case KeyAction::PAUSE:
             togglePause(session.state);
             break;
+        case KeyAction::TOGGLE_SOUND:
+            session.soundSettings.toggle();
+            session.state.needRedraw = true;
+            break;
         case KeyAction::QUIT:
             saveHighScore(session.state.score);
             session.highScore = loadHighScore();
-            playSound(SoundEffect::GAME_OVER);
+            playSound(SoundEffect::GAME_OVER, session.soundSettings);
             triggerGameOver(session.state);
             break;
         case KeyAction::NONE:
@@ -181,22 +192,28 @@ void renderGame(GameSession &session) {
 
     switch (session.state.screen) {
         case STATE_MENU:
-            if (showStartMenu(session.highScore)) {
+            if (showStartMenu(session.highScore, session.soundSettings)) {
                 system("cls");
                 startNewSession(session, STATE_PLAYING);
             } else {
                 session.state.isRunning = false;
             }
             break;
-        case STATE_PLAYING:
+        case STATE_PLAYING: {
+            int ghostRow = session.ghostPiece.getLandingRow(
+                session.board, session.currentPiece.shape,
+                session.currentPiece.y, session.currentPiece.x);
             renderFrame(session.board, session.state.score, session.state.level,
                         session.currentPiece.shape, session.currentPiece.y,
-                        session.currentPiece.x, session.nextPiece.shape);
+                        session.currentPiece.x, session.currentPiece.shape,
+                        ghostRow, session.currentPiece.x,
+                        session.soundSettings.isEnabled(), session.nextPiece.shape);
             setCursorPosition(0, ROWS + 3);
-            cout << "[A/D] Di chuyen | [W] Xoay | [S] Xuong | [Space] Tha | [P] Pause\n";
+            cout << "[A/D] Di chuyen | [W] Xoay | [S] Xuong | [Space] Tha | [P] Pause | [M] Sound\n";
             break;
+        }
         case STATE_PAUSED:
-            if (showPauseMenu()) {
+            if (showPauseMenu(session.soundSettings)) {
                 system("cls");
                 togglePause(session.state);
             } else {

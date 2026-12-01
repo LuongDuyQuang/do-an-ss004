@@ -1,0 +1,35 @@
+name: C++17 Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc
+      - shell: msys2 {0}
+        run: |
+          set -e
+          CXX="g++ -std=c++17 -Wall -Wextra -pedantic"
+          $CXX main.cpp game_board.cpp game_input.cpp game_logic.cpp game_state.cpp ghost_piece.cpp sound_settings.cpp tetromino.cpp -o tetris.exe
+          $CXX game_logic.cpp tests/test_game_logic.cpp -o test_game_logic.exe
+          ./test_game_logic.exe
+          $CXX game_state.cpp tests/test_game_state.cpp -o test_game_state.exe
+          ./test_game_state.exe
+          $CXX -I. game_logic.cpp tetromino.cpp tests/test_rotation.cpp -o test_rotation.exe
+          ./test_rotation.exe
+          $CXX game_logic.cpp tests/test_lock_clear_score.cpp -o test_lock_clear_score.exe
+          ./test_lock_clear_score.exe
+          $CXX -I. game_logic.cpp ghost_piece.cpp tetromino.cpp tests/test_ghost_piece.cpp -o test_ghost_piece.exe
+          ./test_ghost_piece.exe
+          $CXX -I. game_input.cpp game_state.cpp sound_settings.cpp tests/test_sound_settings.cpp -o test_sound_settings.exe
+          ./test_sound_settings.exe
+          $CXX -I. game_logic.cpp ghost_piece.cpp tetromino.cpp tests/test_issue12_integration.cpp -o test_issue12_integration.exe
+          ./test_issue12_integration.exe

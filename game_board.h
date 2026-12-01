@@ -17,11 +17,15 @@ void renderBoard(
     const int board[ROWS][COLS],
     const int activeShape[SIZE][SIZE],
     int activeRow,
-    int activeCol
+    int activeCol,
+    const int ghostShape[SIZE][SIZE],
+    int ghostRow,
+    int ghostCol
 );
 
 // Hien thi Score va Level
 void renderHUD(int score, int level);
+void renderSoundStatus(bool soundEnabled);
 
 // Hien thi khoi tiep theo
 void renderNextPiece(
@@ -36,6 +40,10 @@ void renderFrame(
     const int activeShape[SIZE][SIZE],
     int activeRow,
     int activeCol,
+    const int ghostShape[SIZE][SIZE],
+    int ghostRow,
+    int ghostCol,
+    bool soundEnabled,
     const int nextShape[SIZE][SIZE]
 );
 // Mau sac cho cac khoi
