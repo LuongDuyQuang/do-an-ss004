@@ -29,7 +29,7 @@ jobs:
           ./test_lock_clear_score.exe
           $CXX -I. game_logic.cpp ghost_piece.cpp tetromino.cpp tests/test_ghost_piece.cpp -o test_ghost_piece.exe
           ./test_ghost_piece.exe
-          $CXX game_state.cpp sound_settings.cpp tests/test_sound_settings.cpp -o test_sound_settings.exe
+          $CXX -I. game_input.cpp game_state.cpp sound_settings.cpp tests/test_sound_settings.cpp -o test_sound_settings.exe
           ./test_sound_settings.exe
           $CXX -I. game_logic.cpp ghost_piece.cpp tetromino.cpp tests/test_issue12_integration.cpp -o test_issue12_integration.exe
           ./test_issue12_integration.exe
