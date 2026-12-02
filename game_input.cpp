@@ -1,33 +1,39 @@
 #include "game_input.h"
-#include <conio.h>
 #include <iostream>
 #include <fstream>
-#include <string>
 #include <cstdlib>
+#include <conio.h>
 #include <windows.h>
 
 using namespace std;
 
-KeyAction keyToAction(int key) {
+// Constructor
+GameInput::GameInput(const string& filename)
+    : scoreFilename(filename) {}
+
+// ==========================================================
+// 1. ÁNH XẠ PHÍM (keyToAction) & BẮT PHÍM (pollInput)
+// ==========================================================
+KeyAction GameInput::keyToAction(int key) const {
     switch (key) {
         case 'a': case 'A': return KeyAction::MOVE_LEFT;
         case 'd': case 'D': return KeyAction::MOVE_RIGHT;
         case 'w': case 'W': return KeyAction::ROTATE;
         case 's': case 'S': return KeyAction::SOFT_DROP;
         case ' ':           return KeyAction::HARD_DROP;
-        case 'p': case 'P': case 27: return KeyAction::PAUSE;
         case 'm': case 'M': return KeyAction::TOGGLE_SOUND;
+        case 'p': case 'P': case 27: return KeyAction::PAUSE;
         case 'q': case 'Q': return KeyAction::QUIT;
         default: return KeyAction::NONE;
     }
 }
 
-KeyAction pollInput() {
+KeyAction GameInput::pollInput() const {
     if (!_kbhit()) return KeyAction::NONE;
     int ch = _getch();
 
-    // 1. Bắt 4 phím mũi tên (mã mở rộng 224 hoặc 0 trên Windows)
-    if (ch == 224 || ch == 0) {
+    // Bắt 4 phím mũi tên (mã mở rộng 0 hoặc 224 trên Windows)
+    if (ch == 0 || ch == 224) {
         int arrow = _getch();
         switch (arrow) {
             case 75: return KeyAction::MOVE_LEFT;  // Mũi tên Trái
@@ -41,21 +47,23 @@ KeyAction pollInput() {
     return keyToAction(ch);
 }
 
-int loadHighScore(const string& filename)
-{
-    ifstream inFile(filename);
+// ==========================================================
+// 2. LƯU TRỮ HIGH SCORE (highscore.txt)
+// ==========================================================
+int GameInput::loadHighScore() const {
+    ifstream inFile(scoreFilename);
     int highScore = 0;
-    if(inFile.is_open()){
+    if (inFile.is_open()) {
         inFile >> highScore;
         inFile.close();
     }
     return highScore;
 }
 
-bool saveHighScore(int newScore, const string& filename) {
-    int currentHigh = loadHighScore(filename);
+bool GameInput::saveHighScore(int newScore) const {
+    int currentHigh = loadHighScore();
     if (newScore > currentHigh) {
-        ofstream outFile(filename);
+        ofstream outFile(scoreFilename);
         if (outFile.is_open()) {
             outFile << newScore;
             outFile.close();
@@ -65,47 +73,52 @@ bool saveHighScore(int newScore, const string& filename) {
     return false;
 }
 
-void playSound(SoundEffect effect, const SoundSettings& settings) {
-    if (!settings.isEnabled()) {
-        return;
-    }
+// ==========================================================
+// 3. ÂM THANH DÙNG CHUNG SoundSettings CỦA VIỆT
+// ==========================================================
+void GameInput::playSound(SoundEffect effect, const SoundSettings& sound) const {
+    if (!sound.isEnabled()) return;
 
     switch (effect) {
         case SoundEffect::MOVE:
         case SoundEffect::ROTATE:
         case SoundEffect::DROP:
-            // Bỏ tiếng bíp lúc di chuyển để tránh Beep() làm khựng khung hình
+            // Bỏ tiếng bíp lúc di chuyển/xoay để tránh khựng khung hình
             break;
         case SoundEffect::CLEAR_LINE:
-            Beep(700, 80);
-            Beep(900, 100);
+            Beep(700, 70);
+            Beep(950, 90);
             break;
         case SoundEffect::GAME_OVER:
-            Beep(400, 150);
-            Beep(300, 150);
-            Beep(200, 300);
+            Beep(400, 140);
+            Beep(300, 140);
+            Beep(200, 250);
             break;
     }
 }
 
-bool showStartMenu(int highScore, SoundSettings& settings) {
+// ==========================================================
+// 4. MENU BẮT ĐẦU & TẠM DỪNG (ĐỒNG BỘ TRẠNG THÁI SoundSettings)
+// ==========================================================
+bool GameInput::showStartMenu(int highScore, SoundSettings& sound) const {
     while (true) {
         system("cls");
         cout << "=========================================\n";
         cout << "            GAME TETRIS C++              \n";
         cout << "=========================================\n";
         cout << "  DIEM CAO NHAT (HIGH SCORE): " << highScore << "\n";
+        cout << "  AM THANH (Phim M)         : " << (sound.isEnabled() ? "BAT (ON)" : "TAT (OFF)") << "\n";
         cout << "-----------------------------------------\n";
         cout << "  [1] Bat dau choi\n";
         cout << "  [2] Huong dan phim bam\n";
-        cout << "  [M] Am thanh: " << (settings.isEnabled() ? "ON" : "OFF") << "\n";
+        cout << "  [M] Bat / Tat am thanh\n";
         cout << "  [0] Thoat game\n";
         cout << "=========================================\n";
         cout << "  Lua chon cua ban: ";
 
         int choice = _getch();
         if (choice == '1') {
-            playSound(SoundEffect::CLEAR_LINE, settings);
+            playSound(SoundEffect::CLEAR_LINE, sound);
             return true;
         } else if (choice == '2') {
             system("cls");
@@ -115,35 +128,74 @@ bool showStartMenu(int highScore, SoundSettings& settings) {
             cout << " - W / Mui ten Len   : Xoay khoi\n";
             cout << " - S / Mui ten Xuong : Tha roi nhanh (Soft Drop)\n";
             cout << " - Phim Spacebar     : Tha roi tuc thi (Hard Drop)\n";
+            cout << " - Phim M            : Bat / Tat am thanh\n";
             cout << " - Phim P / ESC      : Tam dung (Pause)\n\n";
-            cout << " - Phim M            : Bat/tat am thanh\n\n";
             cout << "Nhan phim bat ky de quay lai Menu...";
             _getch();
         } else if (choice == 'm' || choice == 'M') {
-            settings.toggle();
+            sound.toggle();
+            if (sound.isEnabled()) Beep(600, 50);
         } else if (choice == '0') {
             return false;
         }
     }
 }
 
-bool showPauseMenu(SoundSettings& settings) {
+bool GameInput::showPauseMenu(SoundSettings& sound) const {
     while (true) {
         system("cls");
         cout << "=========================================\n";
         cout << "          GAME DANG TAM DUNG             \n";
         cout << "=========================================\n";
+        cout << "  Am thanh hien tai : " << (sound.isEnabled() ? "BAT (ON)" : "TAT (OFF)") << "\n";
+        cout << "-----------------------------------------\n";
         cout << "  [P] / [Enter] : Tiep tuc choi\n";
-        cout << "  [M]           : Am thanh " << (settings.isEnabled() ? "ON" : "OFF") << "\n";
+        cout << "  [M]           : Bat / Tat am thanh\n";
         cout << "  [Q]           : Thoat game\n";
         cout << "=========================================\n";
 
         int ch = _getch();
         if (ch == 'p' || ch == 'P' || ch == 13 || ch == 27) return true;
         if (ch == 'm' || ch == 'M') {
-            settings.toggle();
-            continue;
+            sound.toggle();
+            if (sound.isEnabled()) Beep(600, 50);
+        } else if (ch == 'q' || ch == 'Q') {
+            return false;
         }
-        if (ch == 'q' || ch == 'Q') return false;
     }
+}
+
+// ==========================================================
+// 5. WRAPPER HÀM CŨ (GIỮ TƯƠNG THÍCH CHO MAIN & UNIT TEST)
+// ==========================================================
+static GameInput defaultInput;
+
+KeyAction keyToAction(int key) {
+    return defaultInput.keyToAction(key);
+}
+
+KeyAction pollInput() {
+    return defaultInput.pollInput();
+}
+
+int loadHighScore(const string& filename) {
+    GameInput temp(filename);
+    return temp.loadHighScore();
+}
+
+bool saveHighScore(int newScore, const string& filename) {
+    GameInput temp(filename);
+    return temp.saveHighScore(newScore);
+}
+
+void playSound(SoundEffect effect, const SoundSettings& sound) {
+    defaultInput.playSound(effect, sound);
+}
+
+bool showStartMenu(int highScore, SoundSettings& sound) {
+    return defaultInput.showStartMenu(highScore, sound);
+}
+
+bool showPauseMenu(SoundSettings& sound) {
+    return defaultInput.showPauseMenu(sound);
 }
