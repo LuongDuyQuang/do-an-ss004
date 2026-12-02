@@ -6,75 +6,72 @@
 
 using namespace std;
 
+// =====================================
+// 1. KHOI TAO DOI TUONG GAMEBOARD
+// =====================================
+
+GameBoard::GameBoard(int board[ROWS][COLS]) {
+    board_ = board;
+}
+
 
 // =====================================
-// 1. KHOI TAO BAN CO
+// 2. KHOI TAO BAN CO
 // =====================================
 
-void initBoard(int board[ROWS][COLS]) {
-
+void GameBoard::initBoard() {
     for (int i = 0; i < ROWS; i++) {
         for (int j = 0; j < COLS; j++) {
-            board[i][j] = 0;
+            board_[i][j] = 0;
         }
     }
 }
 
 
 // =====================================
-// 2. DI CHUYEN CON TRO CONSOLE
+// 3. DIEU KHIEN CON TRO
 // =====================================
 
-void setCursorPosition(int x, int y) {
+void GameBoard::setCursorPosition(int x, int y) {
     cout << "\033[" << y + 1 << ";" << x + 1 << "H";
 }
 
-
-// =====================================
-// 3. AN CON TRO NHAP NHAY
-// =====================================
-
-void hideCursor() {
+void GameBoard::hideCursor() {
     cout << "\033[?25l";
 }
 
 
 // =====================================
-// 4. CAC HAM XU LY MAU SAC
+// 4. XU LY MAU SAC
 // =====================================
 
-// Mau cua tung loai khoi Tetris
-void setBlockColor(int color) {
-
+void GameBoard::setBlockColor(int color) {
     switch (color) {
-        case 1: cout << "\033[36m"; break;       // Cyan
-        case 2: cout << "\033[33m"; break;       // Yellow
-        case 3: cout << "\033[35m"; break;       // Purple
-        case 4: cout << "\033[32m"; break;       // Green
-        case 5: cout << "\033[31m"; break;       // Red
-        case 6: cout << "\033[34m"; break;       // Blue
-        case 7: cout << "\033[38;5;208m"; break; // Orange
-        default: cout << "\033[0m"; break;
+        case 1: cout << "\033[46m"; break; // Cyan
+        case 2: cout << "\033[43m"; break; // Yellow
+        case 3: cout << "\033[45m"; break; // Magenta
+        case 4: cout << "\033[42m"; break; // Green
+        case 5: cout << "\033[41m"; break; // Red
+        case 6: cout << "\033[44m"; break; // Blue
+        case 7: cout << "\033[47m"; break; // White
+        default: cout << "\033[40m"; break;
     }
 }
 
-// Mau duong vien ban co
-void setBorderColor() {
-    cout << "\033[96m"; // Cyan sáng
+void GameBoard::setBorderColor() {
+    cout << "\033[96m";
 }
 
-// Reset mau ve mac dinh
-void resetColor() {
+void GameBoard::resetColor() {
     cout << "\033[0m";
 }
 
 
 // =====================================
-// 5. HIEN THI BAN CO
+// 5. VE BAN CO
 // =====================================
 
-void renderBoard(
-    const int board[ROWS][COLS],
+void GameBoard::renderBoard(
     const int activeShape[SIZE][SIZE],
     int activeRow,
     int activeCol,
@@ -82,55 +79,57 @@ void renderBoard(
     int ghostRow,
     int ghostCol
 ) {
+    // Ve vien tren
     setCursorPosition(0, 0);
-
-    // Vien tren
     setBorderColor();
+
     cout << "+";
-    for (int j = 0; j < COLS; j++) cout << "==";
+    for (int j = 0; j < COLS; j++) {
+        cout << "--";
+    }
     cout << "+\n";
+
     resetColor();
 
-    // Noi dung bang
     for (int i = 0; i < ROWS; i++) {
-
         setBorderColor();
         cout << "|";
         resetColor();
 
         for (int j = 0; j < COLS; j++) {
+            int row = i - activeRow;
+            int col = j - activeCol;
 
-            int shapeRow = i - activeRow;
-            int shapeCol = j - activeCol;
+            int ghostR = i - ghostRow;
+            int ghostC = j - ghostCol;
 
-            int ghostShapeRow = i - ghostRow;
-            int ghostShapeCol = j - ghostCol;
+            // Khoi dang roi
+            if (row >= 0 && row < SIZE &&
+                col >= 0 && col < SIZE &&
+                activeShape[row][col] != 0) {
 
-            bool isActive =
-                shapeRow >= 0 && shapeRow < SIZE &&
-                shapeCol >= 0 && shapeCol < SIZE &&
-                activeShape[shapeRow][shapeCol] != 0;
-
-            bool isGhost =
-                ghostShapeRow >= 0 && ghostShapeRow < SIZE &&
-                ghostShapeCol >= 0 && ghostShapeCol < SIZE &&
-                ghostShape[ghostShapeRow][ghostShapeCol] != 0;
-
-            if (isActive) {
-                setBlockColor(activeShape[shapeRow][shapeCol]);
-                cout << "[]";
+                setBlockColor(activeShape[row][col]);
+                cout << "  ";
                 resetColor();
             }
-            else if (board[i][j] != 0) {
-                setBlockColor(board[i][j]);
-                cout << "[]";
+
+            // Bong mo vi tri roi
+            else if (ghostR >= 0 && ghostR < SIZE &&
+                     ghostC >= 0 && ghostC < SIZE &&
+                     ghostShape[ghostR][ghostC] != 0) {
+
+                cout << "\033[90;47m  \033[0m";
+            }
+
+            // Cac khoi da co tren ban co
+            else if (board_[i][j] != 0) {
+                setBlockColor(board_[i][j]);
+                cout << "  ";
                 resetColor();
             }
-            else if (isGhost) {
-                cout << "\033[90;47m..\033[0m";
-            }
+
+            // O trong
             else {
-                // Nen trang cho o trong
                 cout << "\033[47m  \033[0m";
             }
         }
@@ -140,34 +139,33 @@ void renderBoard(
         resetColor();
     }
 
-    // Vien duoi
+    // Ve vien duoi
     setBorderColor();
     cout << "+";
-    for (int j = 0; j < COLS; j++) cout << "==";
-    cout << "+\n";
+    for (int j = 0; j < COLS; j++) {
+        cout << "--";
+    }
+    cout << "+";
     resetColor();
 }
 
 
 // =====================================
-// 6. HIEN THI SCORE VA LEVEL
+// 6. HIEN THI HUD
 // =====================================
 
-void renderHUD(int score, int level) {
+void GameBoard::renderHUD(int score, int level) {
+    setCursorPosition(COLS * 2 + 5, 2);
 
-    setCursorPosition(25, 2);
+    cout << "========== GAME INFO ==========";
 
-    cout << "===== TETRIS =====";
+    setCursorPosition(COLS * 2 + 5, 4);
+    cout << "Score : " << setw(8) << score;
 
-    setCursorPosition(25, 4);
+    setCursorPosition(COLS * 2 + 5, 5);
+    cout << "Level : " << setw(8) << level;
 
-    cout << "SCORE: "
-         << setw(10) << left << score;
-
-    setCursorPosition(25, 6);
-
-    cout << "LEVEL: "
-         << setw(10) << left << level;
+    cout << "\033[K";
 }
 
 
@@ -175,13 +173,13 @@ void renderHUD(int score, int level) {
 // 7. HIEN THI TRANG THAI AM THANH
 // =====================================
 
-void renderSoundStatus(bool soundEnabled) {
+void GameBoard::renderSoundStatus(bool soundEnabled) {
+    setCursorPosition(COLS * 2 + 5, 7);
 
-    setCursorPosition(25, 8);
+    cout << "Sound : "
+         << (soundEnabled ? "ON " : "OFF");
 
-    cout << "SOUND: "
-         << (soundEnabled ? "ON " : "OFF")
-         << "      ";
+    cout << "\033[K";
 }
 
 
@@ -189,46 +187,34 @@ void renderSoundStatus(bool soundEnabled) {
 // 8. HIEN THI KHOI TIEP THEO
 // =====================================
 
-void renderNextPiece(
-    const int nextShape[SIZE][SIZE]
-) {
+void GameBoard::renderNextPiece(const int nextShape[SIZE][SIZE]) {
+    int startX = COLS * 2 + 5;
+    int startY = 10;
 
-    setCursorPosition(25, 9);
-
-    cout << "NEXT PIECE:       ";
+    setCursorPosition(startX, startY);
+    cout << "========== NEXT PIECE ==========";
 
     for (int i = 0; i < SIZE; i++) {
-
-        setCursorPosition(25, 11 + i);
+        setCursorPosition(startX, startY + 2 + i);
 
         for (int j = 0; j < SIZE; j++) {
-
             if (nextShape[i][j] != 0) {
-
-                // To mau theo loai khoi tiep theo
                 setBlockColor(nextShape[i][j]);
-
-                cout << "[]";
-
+                cout << "  ";
                 resetColor();
-            }
-            else {
+            } else {
                 cout << "  ";
             }
         }
-
-        // Xoa phan du cua dong cu
-        cout << "        ";
     }
 }
 
 
 // =====================================
-// 9. HIEN THI TOAN BO GIAO DIEN
+// 9. VE TOAN BO MAN HINH GAME
 // =====================================
 
-void renderFrame(
-    const int board[ROWS][COLS],
+void GameBoard::renderFrame(
     int score,
     int level,
     const int activeShape[SIZE][SIZE],
@@ -240,10 +226,7 @@ void renderFrame(
     bool soundEnabled,
     const int nextShape[SIZE][SIZE]
 ) {
-
-    // Hien thi ban co va cac khoi
     renderBoard(
-        board,
         activeShape,
         activeRow,
         activeCol,
@@ -252,14 +235,7 @@ void renderFrame(
         ghostCol
     );
 
-    // Hien thi diem va cap do
     renderHUD(score, level);
-
-    // Hien thi trang thai am thanh
     renderSoundStatus(soundEnabled);
-
-    // Hien thi khoi tiep theo co mau
     renderNextPiece(nextShape);
-
-    cout.flush();
 }
