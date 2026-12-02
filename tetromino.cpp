@@ -1,91 +1,133 @@
 #include "tetromino.h"
 #include <algorithm>
-#include <random>
-#include <vector>
 
-namespace
+const int Tetromino::SHAPES[8][SIZE][SIZE] =
 {
-    const int SHAPES[8][SIZE][SIZE] =
     {
-        {
-            {0, 0, 0, 0},
-            {0, 0, 0, 0},
-            {0, 0, 0, 0},
-            {0, 0, 0, 0}
-        },
-        {
-            {0, 0, 0, 0},
-            {1, 1, 1, 1},
-            {0, 0, 0, 0},
-            {0, 0, 0, 0}
-        },
-        {
-            {0, 0, 0, 0},
-            {2, 0, 0, 0},
-            {2, 2, 2, 0},
-            {0, 0, 0, 0}
-        },
-        {
-            {0, 0, 0, 0},
-            {0, 0, 3, 0},
-            {3, 3, 3, 0},
-            {0, 0, 0, 0}
-        },
-        {
-            {0, 0, 0, 0},
-            {0, 4, 4, 0},
-            {0, 4, 4, 0},
-            {0, 0, 0, 0}
-        },
-        {
-            {0, 0, 0, 0},
-            {0, 5, 5, 0},
-            {5, 5, 0, 0},
-            {0, 0, 0, 0}
-        },
-        {
-            {0, 0, 0, 0},
-            {0, 6, 0, 0},
-            {6, 6, 6, 0},
-            {0, 0, 0, 0}
-        },
-        {
-            {0, 0, 0, 0},
-            {7, 7, 0, 0},
-            {0, 7, 7, 0},
-            {0, 0, 0, 0}
-        }
-    };
-}
+        {0, 0, 0, 0},
+        {0, 0, 0, 0},
+        {0, 0, 0, 0},
+        {0, 0, 0, 0}
+    },
+    {
+        {0, 0, 0, 0},
+        {1, 1, 1, 1},
+        {0, 0, 0, 0},
+        {0, 0, 0, 0}
+    },
+    {
+        {0, 0, 0, 0},
+        {2, 0, 0, 0},
+        {2, 2, 2, 0},
+        {0, 0, 0, 0}
+    },
+    {
+        {0, 0, 0, 0},
+        {0, 0, 3, 0},
+        {3, 3, 3, 0},
+        {0, 0, 0, 0}
+    },
+    {
+        {0, 0, 0, 0},
+        {0, 4, 4, 0},
+        {0, 4, 4, 0},
+        {0, 0, 0, 0}
+    },
+    {
+        {0, 0, 0, 0},
+        {0, 5, 5, 0},
+        {5, 5, 0, 0},
+        {0, 0, 0, 0}
+    },
+    {
+        {0, 0, 0, 0},
+        {0, 6, 0, 0},
+        {6, 6, 6, 0},
+        {0, 0, 0, 0}
+    },
+    {
+        {0, 0, 0, 0},
+        {7, 7, 0, 0},
+        {0, 7, 7, 0},
+        {0, 0, 0, 0}
+    }
+};
 
-Tetromino createTetromino(PieceType type, int startX, int startY)
+const int Tetromino::SRS_KICKS_JLSTZ[4][5][2] =
 {
-    Tetromino piece;
-    piece.x = startX;
-    piece.y = startY;
-    piece.type = type;
-    piece.rotation = 0;
+    {{0, 0}, {-1, 0}, {-1, -1}, {0, 2}, {-1, 2}},
+    {{0, 0}, {1, 0}, {1, 1}, {0, -2}, {1, -2}},
+    {{0, 0}, {1, 0}, {1, -1}, {0, 2}, {1, 2}},
+    {{0, 0}, {-1, 0}, {-1, 1}, {0, -2}, {-1, -2}}
+};
 
+const int Tetromino::SRS_KICKS_I[4][5][2] =
+{
+    {{0, 0}, {-2, 0}, {1, 0}, {-2, 1}, {1, -2}},
+    {{0, 0}, {-1, 0}, {2, 0}, {-1, -2}, {2, 1}},
+    {{0, 0}, {2, 0}, {-1, 0}, {2, -1}, {-1, 2}},
+    {{0, 0}, {1, 0}, {-2, 0}, {1, 2}, {-2, -1}}
+};
+
+Tetromino::Tetromino(PieceType type, int startX, int startY)
+    : x(startX), y(startY), type(type), rotation(0)
+{
     int idx = static_cast<int>(type);
     if (idx < 0 || idx > 7)
     {
         idx = 0;
+        this->type = PIECE_NONE;
     }
 
     for (int i = 0; i < SIZE; ++i)
     {
         for (int j = 0; j < SIZE; ++j)
         {
-            piece.shape[i][j] = SHAPES[idx][i][j];
+            shape[i][j] = SHAPES[idx][i][j];
         }
     }
-
-    return piece;
 }
 
-void rotateClockwise(Tetromino& piece)
+int Tetromino::getX() const
 {
-    if (piece.type == PIECE_O)
+    return x;
+}
+
+int Tetromino::getY() const
+{
+    return y;
+}
+
+PieceType Tetromino::getType() const
+{
+    return type;
+}
+
+int Tetromino::getRotation() const
+{
+    return rotation;
+}
+
+const Tetromino::ShapeMatrix& Tetromino::getShape() const
+{
+    return shape;
+}
+
+void Tetromino::setPosition(int newX, int newY)
+{
+    x = newX;
+    y = newY;
+}
+
+void Tetromino::move(int dx, int dy)
+{
+    x += dx;
+    y += dy;
+}
+
+void Tetromino::rotateClockwise()
+{
+    if (type == PIECE_O)
     {
         return;
     }
@@ -95,7 +137,7 @@ void rotateClockwise(Tetromino& piece)
     {
         for (int j = 0; j < SIZE; ++j)
         {
-            temp[j][SIZE - 1 - i] = piece.shape[i][j];
+            temp[j][SIZE - 1 - i] = shape[i][j];
         }
     }
 
@@ -103,44 +145,25 @@ void rotateClockwise(Tetromino& piece)
     {
         for (int j = 0; j < SIZE; ++j)
         {
-            piece.shape[i][j] = temp[i][j];
+            shape[i][j] = temp[i][j];
         }
     }
 
-    piece.rotation = (piece.rotation + 1) % 4;
+    rotation = (rotation + 1) % 4;
 }
 
-namespace
+bool Tetromino::rotateWithWallKick(const int board[ROWS][COLS])
 {
-    const int SRS_KICKS_JLSTZ[4][5][2] =
-    {
-        {{0, 0}, {-1, 0}, {-1, -1}, {0, 2}, {-1, 2}},
-        {{0, 0}, {1, 0}, {1, 1}, {0, -2}, {1, -2}},
-        {{0, 0}, {1, 0}, {1, -1}, {0, 2}, {1, 2}},
-        {{0, 0}, {-1, 0}, {-1, 1}, {0, -2}, {-1, -2}}
-    };
-
-    const int SRS_KICKS_I[4][5][2] =
-    {
-        {{0, 0}, {-2, 0}, {1, 0}, {-2, 1}, {1, -2}},
-        {{0, 0}, {-1, 0}, {2, 0}, {-1, -2}, {2, 1}},
-        {{0, 0}, {2, 0}, {-1, 0}, {2, -1}, {-1, 2}},
-        {{0, 0}, {1, 0}, {-2, 0}, {1, 2}, {-2, -1}}
-    };
-}
-
-bool rotateWithWallKick(Tetromino& piece, const int board[ROWS][COLS])
-{
-    if (piece.type == PIECE_O)
+    if (type == PIECE_O)
     {
         return true;
     }
 
-    int oldRotation = piece.rotation;
-    Tetromino rotated = piece;
-    rotateClockwise(rotated);
+    int oldRotation = rotation;
+    Tetromino rotated = *this;
+    rotated.rotateClockwise();
 
-    const int (*kickTable)[2] = (piece.type == PIECE_I)
+    const int (*kickTable)[2] = (type == PIECE_I)
                                     ? SRS_KICKS_I[oldRotation]
                                     : SRS_KICKS_JLSTZ[oldRotation];
 
@@ -153,7 +176,7 @@ bool rotateWithWallKick(Tetromino& piece, const int board[ROWS][COLS])
         {
             rotated.x += dx;
             rotated.y += dy;
-            piece = rotated;
+            *this = rotated;
             return true;
         }
     }
@@ -161,18 +184,52 @@ bool rotateWithWallKick(Tetromino& piece, const int board[ROWS][COLS])
     return false;
 }
 
-PieceType getRandomPieceBag()
+PieceBag::PieceBag()
+    : rng(std::random_device{}())
 {
-    static std::vector<PieceType> bag;
-    static std::mt19937 rng(std::random_device{}());
+    refillBag();
+}
 
+void PieceBag::refillBag()
+{
+    bag = {PIECE_I, PIECE_J, PIECE_L, PIECE_O, PIECE_S, PIECE_T, PIECE_Z};
+    std::shuffle(bag.begin(), bag.end(), rng);
+}
+
+PieceType PieceBag::getRandomPieceBag()
+{
     if (bag.empty())
     {
-        bag = {PIECE_I, PIECE_J, PIECE_L, PIECE_O, PIECE_S, PIECE_T, PIECE_Z};
-        std::shuffle(bag.begin(), bag.end(), rng);
+        refillBag();
     }
 
     PieceType nextPiece = bag.back();
     bag.pop_back();
     return nextPiece;
+}
+
+Tetromino PieceBag::spawnNextPiece(int startX, int startY)
+{
+    return Tetromino(getRandomPieceBag(), startX, startY);
+}
+
+Tetromino createTetromino(PieceType type, int startX, int startY)
+{
+    return Tetromino(type, startX, startY);
+}
+
+void rotateClockwise(Tetromino& piece)
+{
+    piece.rotateClockwise();
+}
+
+bool rotateWithWallKick(Tetromino& piece, const int board[ROWS][COLS])
+{
+    return piece.rotateWithWallKick(board);
+}
+
+PieceType getRandomPieceBag()
+{
+    static PieceBag defaultBag;
+    return defaultBag.getRandomPieceBag();
 }
