@@ -8,6 +8,8 @@
 #define SOUND_SETTINGS_DEFINED
 struct SoundSettings {
     bool enabled = true;
+    bool isEnabled() const { return enabled; }
+    void toggle() { enabled = !enabled; }
 };
 #endif
 
