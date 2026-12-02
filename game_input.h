@@ -1,8 +1,17 @@
 #ifndef GAME_INPUT_H
 #define GAME_INPUT_H
-#include "sound_settings.h"
+
 #include <string>
 
+// Nếu SoundSettings chưa được định nghĩa ở header khác trên develop thì định nghĩa tại đây
+#ifndef SOUND_SETTINGS_DEFINED
+#define SOUND_SETTINGS_DEFINED
+struct SoundSettings {
+    bool enabled = true;
+};
+#endif
+
+// 1. Giữ nguyên chính xác tên enum TOGGLE_SOUND của nhóm
 enum class KeyAction {
     NONE,
     MOVE_LEFT,
@@ -10,7 +19,7 @@ enum class KeyAction {
     ROTATE,
     SOFT_DROP,
     HARD_DROP,
-    TOGGLE_MUTE,
+    TOGGLE_SOUND, // Đã sửa lại từ TOGGLE_MUTE -> TOGGLE_SOUND
     PAUSE,
     QUIT
 };
@@ -23,37 +32,34 @@ enum class SoundEffect {
     GAME_OVER
 };
 
-// Đóng gói toàn bộ phần Input, HighScore, Audio, Menu vào Class OOP
+// 2. Class GameInput chuẩn OOP, dùng chung SoundSettings của Việt
 class GameInput {
 private:
     std::string scoreFilename;
-    bool soundEnabled;
 
 public:
-    // Constructor khởi tạo giá trị mặc định
-    GameInput(const std::string& filename = "highscore.txt", bool soundOn = true);
+    GameInput(const std::string& filename = "highscore.txt");
 
-    // Các phương thức xử lý chính (giữ nguyên logic cũ)
-    KeyAction pollInput();
-    int loadHighScore();
-    bool saveHighScore(int newScore);
+    // Tách hàm keyToAction(int key) để test_sound_settings.cpp và pollInput() dùng chung
+    KeyAction keyToAction(int key) const;
+    KeyAction pollInput() const;
 
-    void toggleSound();
-    bool isSoundOn() const;
-    void playSound(SoundEffect effect);
+    int loadHighScore() const;
+    bool saveHighScore(int newScore) const;
 
-    bool showStartMenu(int highScore);
-    bool showPauseMenu();
+    // Nhận trực tiếp SoundSettings& của Việt để đồng bộ trạng thái bật/tắt tiếng
+    void playSound(SoundEffect effect, const SoundSettings& sound) const;
+    bool showStartMenu(int highScore, SoundSettings& sound) const;
+    bool showPauseMenu(SoundSettings& sound) const;
 };
 
-// Giữ lại các hàm cũ (Wrapper) để nhóm không bị lỗi build khi chưa đổi main.cpp
+// 3. Các hàm Wrapper tự do giữ nguyên chữ ký cũ cho main.cpp & test_sound_settings.cpp
+KeyAction keyToAction(int key);
 KeyAction pollInput();
 int loadHighScore(const std::string& filename = "highscore.txt");
 bool saveHighScore(int newScore, const std::string& filename = "highscore.txt");
-void toggleSound();
-bool isSoundOn();
-void playSound(SoundEffect effect);
-bool showStartMenu(int highScore);
-bool showPauseMenu();
+void playSound(SoundEffect effect, const SoundSettings& sound);
+bool showStartMenu(int highScore, SoundSettings& sound);
+bool showPauseMenu(SoundSettings& sound);
 
 #endif // GAME_INPUT_H
