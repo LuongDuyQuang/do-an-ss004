@@ -1,6 +1,6 @@
 
 #include "game_board.h"
-
+#include <string>   
 #include <iostream>
 #include <iomanip>
 
@@ -53,7 +53,7 @@ void GameBoard::setBlockColor(int color) {
         case 4: cout << "\033[42m"; break; // Green
         case 5: cout << "\033[41m"; break; // Red
         case 6: cout << "\033[44m"; break; // Blue
-        case 7: cout << "\033[47m"; break; // White
+        case 7: cout << "\033[48;2;139;69;19m"; break; // Brown
         default: cout << "\033[40m"; break;
     }
 }
@@ -70,6 +70,8 @@ void GameBoard::resetColor() {
 // =====================================
 // 5. VE BAN CO
 // =====================================
+
+
 
 void GameBoard::renderBoard(
     const int activeShape[SIZE][SIZE],
@@ -113,24 +115,24 @@ void GameBoard::renderBoard(
                 resetColor();
             }
 
-            // Bong mo vi tri roi
+            // Ghost Piece
             else if (ghostR >= 0 && ghostR < SIZE &&
                      ghostC >= 0 && ghostC < SIZE &&
                      ghostShape[ghostR][ghostC] != 0) {
 
-                cout << "\033[90;47m  \033[0m";
+                cout << "\033[48;2;100;110;125m  \033[0m";
             }
 
-            // Cac khoi da co tren ban co
+            // Cac khoi da co
             else if (board_[i][j] != 0) {
                 setBlockColor(board_[i][j]);
                 cout << "  ";
                 resetColor();
             }
 
-            // O trong
+            // O trong - nen xanh den dam
             else {
-                cout << "\033[47m  \033[0m";
+                cout << "\033[48;2;16;27;45m  \033[0m";
             }
         }
 
@@ -148,6 +150,7 @@ void GameBoard::renderBoard(
     cout << "+";
     resetColor();
 }
+
 
 
 // =====================================
