@@ -3,15 +3,7 @@
 
 #include <string>
 
-// Nếu SoundSettings chưa được định nghĩa ở header khác trên develop thì định nghĩa tại đây
-#ifndef SOUND_SETTINGS_DEFINED
-#define SOUND_SETTINGS_DEFINED
-struct SoundSettings {
-    bool enabled = true;
-    bool isEnabled() const { return enabled; }
-    void toggle() { enabled = !enabled; }
-};
-#endif
+#include "sound_settings.h"
 
 // 1. Giữ nguyên chính xác tên enum TOGGLE_SOUND của nhóm
 enum class KeyAction {

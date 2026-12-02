@@ -77,7 +77,7 @@ bool GameInput::saveHighScore(int newScore) const {
 // 3. ÂM THANH DÙNG CHUNG SoundSettings CỦA VIỆT
 // ==========================================================
 void GameInput::playSound(SoundEffect effect, const SoundSettings& sound) const {
-    if (!sound.enabled) return;
+    if (!sound.isEnabled()) return;
 
     switch (effect) {
         case SoundEffect::MOVE:
@@ -107,7 +107,7 @@ bool GameInput::showStartMenu(int highScore, SoundSettings& sound) const {
         cout << "            GAME TETRIS C++              \n";
         cout << "=========================================\n";
         cout << "  DIEM CAO NHAT (HIGH SCORE): " << highScore << "\n";
-        cout << "  AM THANH (Phim M)         : " << (sound.enabled ? "BAT (ON)" : "TAT (OFF)") << "\n";
+        cout << "  AM THANH (Phim M)         : " << (sound.isEnabled() ? "BAT (ON)" : "TAT (OFF)") << "\n";
         cout << "-----------------------------------------\n";
         cout << "  [1] Bat dau choi\n";
         cout << "  [2] Huong dan phim bam\n";
@@ -133,8 +133,8 @@ bool GameInput::showStartMenu(int highScore, SoundSettings& sound) const {
             cout << "Nhan phim bat ky de quay lai Menu...";
             _getch();
         } else if (choice == 'm' || choice == 'M') {
-            sound.enabled = !sound.enabled;
-            if (sound.enabled) Beep(600, 50);
+            sound.toggle();
+            if (sound.isEnabled()) Beep(600, 50);
         } else if (choice == '0') {
             return false;
         }
@@ -147,7 +147,7 @@ bool GameInput::showPauseMenu(SoundSettings& sound) const {
         cout << "=========================================\n";
         cout << "          GAME DANG TAM DUNG             \n";
         cout << "=========================================\n";
-        cout << "  Am thanh hien tai : " << (sound.enabled ? "BAT (ON)" : "TAT (OFF)") << "\n";
+        cout << "  Am thanh hien tai : " << (sound.isEnabled() ? "BAT (ON)" : "TAT (OFF)") << "\n";
         cout << "-----------------------------------------\n";
         cout << "  [P] / [Enter] : Tiep tuc choi\n";
         cout << "  [M]           : Bat / Tat am thanh\n";
@@ -157,8 +157,8 @@ bool GameInput::showPauseMenu(SoundSettings& sound) const {
         int ch = _getch();
         if (ch == 'p' || ch == 'P' || ch == 13 || ch == 27) return true;
         if (ch == 'm' || ch == 'M') {
-            sound.enabled = !sound.enabled;
-            if (sound.enabled) Beep(600, 50);
+            sound.toggle();
+            if (sound.isEnabled()) Beep(600, 50);
         } else if (ch == 'q' || ch == 'Q') {
             return false;
         }
